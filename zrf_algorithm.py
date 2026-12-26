@@ -1,7 +1,7 @@
 """Kern der Demo (nur Standardbibliothek): zulässige Reihenfolgen (lineare Erweiterungen) eines kreisfreien Plans.
 
 `adj[v]` sind die Aufgaben, die nach v kommen sollen. Eine **zulässige Reihenfolge** stellt jede Aufgabe nach ihren Vorgängern. **Zählen** geht exakt über die **Ideale** (die unter „Vorgänger“
-abgeschlossenen Aufgabenmengen als Bitmasken): `ideal_table` zählt Wege zu jedem Ideal (vorwärts) und Fortsetzungen (rückwärts) und bricht über einem Budget an Idealen ab (Zählen ist #P-vollständig).
+abgeschlossenen Aufgabenmengen als Bitmasken): `ideal_table` zählt Wege zu jedem Ideal (vorwärts) und Fortsetzungen (rückwärts) und bricht über einem Budget an Idealen ab (Zählen ist im Allgemeinen #P-vollständig).
 Daraus folgen das **gleichverteilte Ziehen** (`sample_uniform`), die Verteilung der Stelle einer Aufgabe und die Wahrscheinlichkeit „A vor B“. Gegenstücke: der **naive Zufalls-Kahn**
 (`naive_kahn_order`, nicht gleichverteilt), der **Schätzer** aus dem Produkt der Auswahlgrößen (`knuth_samples`, erwartungstreu) und das **Kettenverfahren** mit benachbarten Vertauschungen
 (`mcmc_chain`). Aufwand wird in Idealen gezählt, nicht in Sekunden. Zufall nur über `random.Random.random()`."""
@@ -225,7 +225,8 @@ def is_extension(adj, order) -> bool:
 
 def knuth_samples(adj, rng, samples):
     """Proben des Schätzers: Produkt der Zahl der verfügbaren Aufgaben längs einer naiven Zufallsordnung. Jede Reihenfolge hat dabei die Wahrscheinlichkeit 1 / Produkt, also ist der
-    Erwartungswert der Probe die Zahl der Reihenfolgen (erwartungstreu); die Streuung wächst mit der Dünnheit des Plans. Gibt die Proben als Gleitkommazahlen."""
+    Erwartungswert der Probe die Zahl der Reihenfolgen (erwartungstreu); die Streuung wächst mit der Dünnheit des Plans. Gibt die Proben als Gleitkommazahlen.
+    Zufällige Abstiege wie in Knuths Verfahren (1975, zitiert nach Kilby u. a. 2006), hier nur für die Zahl der Blätter (vollständige Reihenfolgen), nicht für alle Knoten des Suchbaums."""
     n = len(adj)
     pm = pred_masks(adj)
     out = []
@@ -246,7 +247,7 @@ def knuth_estimate(adj, rng, samples) -> float:
 
 def mcmc_chain(adj, order, steps, rng):
     """Kettenverfahren: je Schritt eine Stelle i wählen, mit Wahrscheinlichkeit 1/2 pausieren, sonst die Aufgaben an i und i + 1 vertauschen, wenn keine von der anderen abhängt
-    (benachbart genügt die unmittelbare Beziehung). Bleibt zulässig; die Gleichverteilung ist stationär, die Mischzeit wird gemessen, nicht bewiesen."""
+    (benachbart genügt die unmittelbare Beziehung). Bleibt zulässig; die Gleichverteilung ist stationär, die Demo misst die Mischzeit; eine Schranke O(n^3 log n) ist bewiesen (Wilson, arXiv math/0102193)."""
     pm = pred_masks(adj)
     o = list(order)
     n = len(o)

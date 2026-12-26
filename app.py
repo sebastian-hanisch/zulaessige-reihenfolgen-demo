@@ -103,7 +103,7 @@ st.markdown(
     """
 Eine **zulässige Reihenfolge** stellt jede Aufgabe nach ihren Vorgängern; die Zahl solcher Reihenfolgen misst den **Spielraum** der Planung: Eine Kette erlaubt genau eine, n unabhängige Aufgaben erlauben n!.
 Exakt zählen lässt sich über die **Ideale** (die unter „Vorgänger“ abgeschlossenen Aufgabenmengen), und dieselbe Tabelle liefert das **gleichverteilte Ziehen**; der naheliegende Zufalls-Kahn dagegen zieht verzerrt.
-Zählen ist **#P-vollständig**: Bei dünn besetzten Plänen explodiert die Zahl der Ideale, dann bleiben ein **Schätzer** und ein **Kettenverfahren** mit benachbarten Vertauschungen.
+Zählen ist im Allgemeinen **#P-vollständig**. Die Zähltabelle wächst mit der Zahl der Ideale; bei großen, dünn besetzten Plänen übersteigt diese Zahl das Budget der Demo, dann bleiben ein **Schätzer** und ein **Kettenverfahren** mit benachbarten Vertauschungen.
 
 Das ist das siebte Stück der Reihe **Ordnung und Abhängigkeit** (Stücke 1 bis 6: **di-kreis-demo**, **alle-kreise-demo**, **kreise-aufloesen-demo**, **kritischer-pfad-demo**, **wege-und-huelle-demo**, **ketten-antiketten-demo**);
 die Schranke für die Zahl der Ideale kommt aus der Kettenzerlegung von Stück 6. Weiter unten: die Experimente **🔬**, **🚧 Wo die Annahmen enden** und der Expander **📐 Mathematische Formulierung**.
@@ -196,8 +196,8 @@ with tab_count:
     if not a.n:
         st.info("Der Plan ist leer.")
     elif a.exceeded:
-        st.warning(f"Der Plan hat mehr als {_i(C.IDEAL_BUDGET)} Ideale: Die exakte Zählung (und damit das gleichverteilte Ziehen) bricht ab. Zählen ist #P-vollständig; bei dünn besetzten Plänen mit vielen unabhängigen Aufgaben wächst die Zahl der Ideale "
-                   f"wie das Produkt der Kettenlängen plus eins (hier höchstens {_big(a.bound)}).")
+        st.warning(f"Der Plan hat mehr als {_i(C.IDEAL_BUDGET)} Ideale: Die exakte Zählung (und damit das gleichverteilte Ziehen) bricht ab. Dünn besetzte Pläne mit vielen unabhängigen Aufgaben haben sehr viele Ideale; "
+                   f"eine obere Schranke ist das Produkt der (Kettenlänge + 1), hier höchstens {_big(a.bound)}.")
         e1, e2, e3 = st.columns(3)
         e1.metric("Geschätzte Zahl der Reihenfolgen", _big(a.estimate), delta=f"{_i(C.ESTIMATE_SAMPLES)} Proben", delta_color="off")
         e2.metric("Relativer Standardfehler", f"{_dec(100 * a.estimate_rel_se)} %", delta="der Schätzung", delta_color="off")
@@ -331,7 +331,7 @@ st.markdown(
 |---|---|---|
 | **Wenige Ideale** | Zählen ist #P-vollständig. Bei dünn besetzten Plänen ab etwa 30 Aufgaben übersteigt die Zahl der Ideale das Budget von {_i(C.IDEAL_BUDGET)}; dann bleibt der Schätzer. | - |
 | **Schätzer mit hoher Streuung** | Je dünner der Plan, desto stärker streut das Produkt der Auswahlgrößen; mit {_i(C.ESTIMATE_SAMPLES)} Proben kann der Fehler 25 % und mehr betragen (Experiment 5). | - |
-| **Kettenverfahren ohne Schranke** | Wie viele Schritte genügen, wird hier an kleinen Plänen gemessen, nicht bewiesen; die Regler lassen auch zu kurze Läufe zu. | Literatur zu schnell mischenden Ketten |
+| **Schritte des Kettenverfahrens** | Für die Kette ist bewiesen, dass eine Schrittzahl der Größenordnung n³ log n genügt (Wilson); die Demo wendet diese Schranke nicht an, sondern misst an einem kleinen Plan. Die Regler lassen auch zu kurze Läufe zu. | Wilson, Abschnitt 6 |
 | **Alle Reihenfolgen gleich gut** | Die Demo bewertet keine Reihenfolge (keine Kosten, Rüstzeiten, Maschinen); Zielfunktionen gehören in die Scheduling-Linie. | Scheduling-Linie |
 | **Ein Team, eine Aufgabe nach der anderen** | Eine Reihenfolge ist ein Ablauf für ein einzelnes Team; Parallelität zeigt Stück 6. | Stück 6 |
 | **Zufallspläne** | Die Zahlen gelten für diese Pläne mit {C.N_MIN} bis {C.N_MAX} Aufgaben; echte Pläne sind oft schichtiger. | - |
@@ -396,7 +396,7 @@ $$|\mathcal{I}(P)| \le \prod_{k=1}^{w} (\ell_k + 1).$$
 
 **Eindeutigkeit.** $e(P) = 1$ gilt genau dann, wenn die Beziehungen einen Hamilton-Pfad enthalten, also je zwei aufeinanderfolgende Aufgaben der Kahn-Ordnung unmittelbar verbunden sind.
 
-**Literatur.** G. Brightwell und P. Winkler: *Counting linear extensions*, Order 8, 1991 (Zählen ist #P-vollständig). Die DP über die Ideale ist Lehrbuchwissen; die Tests belegen sie gegen networkx und Aufzählung. Quellen für das Kettenverfahren und den Schätzer sind nicht geprüft und werden hier nicht zitiert.
+**Literatur.** D. B. Wilson: *Mixing times of lozenge tiling and card shuffling Markov chains*, arXiv math/0102193, Abschnitt 6: Das Kettenverfahren ist die Kette von Karzanov und Khachiyan, sie mischt in $O(n^3 \log n)$ Schritten. Dort zitiert: G. Brightwell und P. Winkler, *Counting linear extensions*, Order 8, 1991 (Zählen ist #P-vollständig); A. Karzanov und L. Khachiyan, *On the conductance of order Markov chains*, Order 8, 1991. P. Kilby, J. Slaney, S. Thiébaux und T. Walsh: *Estimating search tree size*, AAAI 2006, beschreiben Knuths Schätzverfahren über zufällige Abstiege (D. Knuth 1975, dort zitiert); der Schätzer hier wendet es auf die vollständigen Reihenfolgen an. Die Zählung über die Ideale belegen die Tests gegen networkx und Aufzählung.
         """
     )
 

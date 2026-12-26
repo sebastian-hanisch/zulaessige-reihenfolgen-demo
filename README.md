@@ -9,14 +9,14 @@ Nachbarn: Eine **einzige** topologische Ordnung liefern Stück 1 und `scc-demo`;
 
 ## Warum dieses Problem
 
-Eine **zulässige Reihenfolge** (lineare Erweiterung) stellt jede Aufgabe nach ihren Vorgängern. Ihre Zahl misst den **Spielraum** der Planung: Eine Kette erlaubt genau eine, n unabhängige Aufgaben erlauben n!. Exakt zählen lässt sich über die **Ideale** (die unter „Vorgänger“ abgeschlossenen Aufgabenmengen), und dieselbe Tabelle liefert das **gleichverteilte Ziehen**. Der naheliegende Zufalls-Kahn (an jeder Stelle gleichverteilt eine verfügbare Aufgabe) zieht dagegen verzerrt. Zählen ist **#P-vollständig**: Bei dünn besetzten Plänen explodiert die Zahl der Ideale, dann bleiben ein **Schätzer** und ein **Kettenverfahren** mit benachbarten Vertauschungen.
+Eine **zulässige Reihenfolge** (lineare Erweiterung) stellt jede Aufgabe nach ihren Vorgängern. Ihre Zahl misst den **Spielraum** der Planung: Eine Kette erlaubt genau eine, n unabhängige Aufgaben erlauben n!. Exakt zählen lässt sich über die **Ideale** (die unter „Vorgänger“ abgeschlossenen Aufgabenmengen), und dieselbe Tabelle liefert das **gleichverteilte Ziehen**. Der naheliegende Zufalls-Kahn (an jeder Stelle gleichverteilt eine verfügbare Aufgabe) zieht dagegen verzerrt. Zählen ist im Allgemeinen **#P-vollständig**. Die Zähltabelle wächst mit der Zahl der Ideale; bei großen, dünn besetzten Plänen übersteigt diese Zahl das Budget der Demo, dann bleiben ein **Schätzer** und ein **Kettenverfahren** mit benachbarten Vertauschungen.
 
 ## Befunde und Korrekturen gegenüber dem Plan
 
 - **Budget 50 000 statt 300 000 Ideale.** Der Einzelplan hatte die Grenze der exakten Zählung bei 300 000 Idealen gemessen; die Demo setzt sie auf 50 000, damit die Experimente in einer halben Minute rechnen. Dadurch liegen mehr dünn besetzte Pläne über dem Budget (30 Aufgaben, Grad 1: **8 von 8** wie in der Vormessung; 40 Aufgaben, Grad 2: **7 von 8** statt 6 von 10), die Aussage bleibt.
 - **Weniger Pläne je Zelle in Experiment 2:** 8 statt 10, aus demselben Grund.
 - **Mit dem Demo-Code unverändert:** Verzerrung des Zufalls-Kahn (**102-fach**, Abstand 0,40), Schätzfehler (Median 8 % bei 16 Aufgaben), Mischzeit (Abstand 0,07 nach 100 Schritten), Eindeutigkeit (**400 von 400**), Schranke (**120 von 120**).
-- **Zitate:** Nur Brightwell und Winkler (Zählen ist #P-vollständig) sind genannt; die Quellen des Kettenverfahrens und des Schätzers sind nicht geprüft und stehen nicht im Text.
+- **Zitate:** siehe „Quellen“.
 
 ## Modell
 
@@ -51,9 +51,9 @@ Alle Zahlen stehen in `tests/test_claims.py`; Mediane und Zählungen über feste
 
 ## Ehrliche Grenzen
 
-- **Wenige Ideale.** Zählen ist #P-vollständig; bei dünn besetzten Plänen ab etwa 30 Aufgaben übersteigt die Zahl der Ideale das Budget, dann bleibt der Schätzer (Experiment 2).
+- **Wenige Ideale.** Bei dünn besetzten Plänen ab etwa 30 Aufgaben übersteigt die Zahl der Ideale das Budget, dann bleibt der Schätzer (Experiment 2).
 - **Der Schätzer streut.** Je dünner der Plan, desto stärker; mit 1.000 Proben kann der Fehler 25 % und mehr betragen (Experiment 5).
-- **Das Kettenverfahren ist nur gemessen, nicht bewiesen.** Wie viele Schritte genügen, zeigt die Demo an einem kleinen Plan (Experiment 6); die Regler lassen auch zu kurze Läufe zu.
+- **Schritte des Kettenverfahrens.** Für die Kette ist bewiesen, dass eine Schrittzahl der Größenordnung n³ log n genügt (Wilson); die Demo wendet diese Schranke nicht an, sondern misst an einem kleinen Plan (Experiment 6). Die Regler lassen auch zu kurze Läufe zu.
 - **Keine Bewertung der Reihenfolgen.** Es gibt keine Kosten, Rüstzeiten oder Maschinen; Zielfunktionen gehören in die Scheduling-Linie.
 - **Ein Team, eine Aufgabe nach der anderen.** Parallelität zeigt Stück 6.
 - **Zufallspläne** mit 6 bis 40 Aufgaben; echte Pläne sind oft stärker in Schichten gegliedert.
@@ -68,6 +68,11 @@ Das Verzeichnis `tests/` enthält zurzeit 145 Tests (Laufzeit etwa eine Minute a
 - **Zweige** (`test_branches.py`): jedes Preset löst seine Beschreibung ein (eindeutige Ordnung, fast unbeschränkter Plan, Ideale statt Permutationen, über dem Budget mit Rückfall auf den naiven Zufalls-Kahn, verzerrter Zufalls-Kahn, zu kurzes Kettenverfahren).
 - **Verdikte** (`test_verdicts.py`) an handgesetzten Werten; **Befunde** (`test_claims.py`) für jede Zahl dieses README.
 - **Oberfläche:** AppTest-Rauchtest (jeder Button, jeder Regler am Minimum und Maximum), Layout (Schnellstart oben, aktives Preset hervorgehoben), Footer, Laufzeit-Importe, Worst-Case am Reglermaximum (n = 40, dünn bis dicht, 5.000 Züge) ohne Zeit-Assertion.
+
+## Quellen
+
+- D. B. Wilson: *Mixing times of lozenge tiling and card shuffling Markov chains*, arXiv math/0102193 (gelesen: Einleitung und Abschnitt 6): Das Kettenverfahren ist die Kette von Karzanov und Khachiyan und mischt in O(n³ log n) Schritten. Nach Wilson zitiert: Brightwell und Winkler 1991 (Zählen ist #P-vollständig), Karzanov und Khachiyan 1991 (die Kette).
+- P. Kilby, J. Slaney, S. Thiébaux, T. Walsh: *Estimating search tree size*, AAAI 2006 (gelesen: der Abschnitt zu Knuths Verfahren): zufällige Abstiege schätzen die Größe eines Suchbaums erwartungstreu. Nach Kilby u. a. zitiert: Knuth 1975. Der Schätzer der Demo zählt nur die vollständigen Reihenfolgen, nicht alle Knoten.
 
 ## Dateistruktur
 
@@ -92,7 +97,7 @@ Das Verzeichnis `tests/` enthält zurzeit 145 Tests (Laufzeit etwa eine Minute a
 ## Bewusst nicht umgesetzt
 
 - **Bewertung von Reihenfolgen** (Kosten, Rüstzeiten, Maschinen, Hu, Coffman–Graham): Scheduling-Linie.
-- **Zähl- und Zufallsverfahren mit Garantie** (schnell mischende Ketten mit bewiesener Schranke, Näherungsschemata): nicht Teil dieses Stücks; die Demo misst nur.
+- **Zählen oder Ziehen mit Garantie** (Schrittzahl aus der bewiesenen Mischzeit, Näherungsschemata): nicht Teil dieses Stücks; die Demo misst nur.
 - **Zählen über die Baumweite des Unvergleichbarkeitsgraphen:** nicht Teil dieses Stücks.
 - **Echte Pläne oder Dateiimport:** die Pläne sind synthetisch.
 

@@ -224,7 +224,7 @@ def verdict_question(a: Analysis) -> tuple[str, str]:
     if not a.n:
         return "info", "Der Plan ist leer."
     if a.exceeded:
-        return "warning", (f"**Der Plan hat mehr als {_i(C.IDEAL_BUDGET)} Ideale**: Die exakte Zählung bricht ab (Zählen ist #P-vollständig). Der Schätzer kommt auf etwa {_big(a.estimate)} zulässige Reihenfolgen "
+        return "warning", (f"**Der Plan hat mehr als {_i(C.IDEAL_BUDGET)} Ideale**: Die exakte Zählung bricht über dem Budget ab. Der Schätzer kommt auf etwa {_big(a.estimate)} zulässige Reihenfolgen "
                            f"(relativer Standardfehler etwa {_pct(a.estimate_rel_se)} %) von {_big(math.factorial(a.n))} Permutationen; das gleichverteilte Ziehen ist hier nicht möglich.")
     parts = [f"**Der Plan erlaubt {_big(a.extensions)} zulässige Reihenfolgen** von {_big(math.factorial(a.n))} Permutationen ({_pow(a.log_ext)} gegen {_pow(a.log_fact)}); die Zählung brauchte {_i(a.ideals)} Ideale statt {_big(math.factorial(a.n))} Permutationen."]
     if a.unique:
@@ -277,7 +277,7 @@ def verdict_naive(row: dict) -> tuple[str, str]:
 def verdict_estimator(rows: list[dict]) -> tuple[str, str]:
     """E5: Schätzer gegen die exakte Zahl."""
     parts = "; ".join(f"{_i(r['n'])} Aufgaben: {_pct(r['err_median'])} % im Median, höchstens {_pct(r['err_max'])} %" for r in rows)
-    text = f"Der Schätzer (Produkt der Auswahlgrößen, {_i(C.ESTIMATE_SAMPLES)} Proben) weicht im Mittel so weit von der exakten Zahl ab: {parts}. Er ist erwartungstreu, streut aber stärker, je dünner der Plan ist."
+    text = f"Der Schätzer (Produkt der Auswahlgrößen, {_i(C.ESTIMATE_SAMPLES)} Proben) weicht so weit von der exakten Zahl ab: {parts}. Er ist erwartungstreu, streut aber stärker, je dünner der Plan ist."
     return ("info" if all(r["err_median"] < 0.5 for r in rows) else "warning"), text
 
 

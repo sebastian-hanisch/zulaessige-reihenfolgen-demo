@@ -35,7 +35,7 @@ def test_question_over_the_budget_is_a_warning_with_the_estimate():
     a = ev.analyse_instance(inst, ev.Settings(n=17, draws=10))
     kind, text = ev.verdict_question(a)
     assert kind == "warning"
-    assert "**Der Plan hat mehr als 50.000 Ideale**: Die exakte Zählung bricht ab (Zählen ist #P-vollständig)." in text
+    assert "**Der Plan hat mehr als 50.000 Ideale**: Die exakte Zählung bricht über dem Budget ab." in text
     assert "Der Schätzer kommt auf etwa 355.687.428.096.000 zulässige Reihenfolgen (relativer Standardfehler etwa 0 %) von 355.687.428.096.000 Permutationen; das gleichverteilte Ziehen ist hier nicht möglich." in text
 
 
